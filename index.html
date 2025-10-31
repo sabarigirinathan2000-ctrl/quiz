@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Interactive Quiz App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      transition: background 1s;
+    }
+    .quiz-container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 480px;
+      border-radius: 20px;
+      padding: 30px;
+      color: #fff;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin: 20px 0;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button.option {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button.option:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(1.03);
+    }
+
+    .next-btn, .restart-btn {
+      background: #fff;
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+
+    .next-btn:hover, .restart-btn:hover {
+      transform: scale(1.05);
+      background: #f1f1f1;
+    }
+
+    .score {
+      font-size: 1.3rem;
+      margin-top: 15px;
+    }
+
+    .progress {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #00c6ff;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    @media (max-width: 480px) {
+      .quiz-container { padding: 20px; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1> Interactive Quiz</h1>
+    <div id="quiz-content">
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <button class="next-btn" id="next-btn" style="display:none;">Next ➡</button>
+      <div class="progress">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Which language is used for web apps?",
+        options: ["Python", "JavaScript", "C++", "Java"],
+        answer: "JavaScript"
+      },
+      {
+        question: "Which HTML tag is used to define a paragraph?",
+        options: ["<h1>", "<div>", "<p>", "<para>"],
+        answer: "<p>"
+      },
+      {
+        question: "CSS stands for?",
+        options: ["Cascading Style Sheets", "Creative Style System", "Computer Style Sheet", "Colorful Style Sheet"],
+        answer: "Cascading Style Sheets"
+      },
+      {
+        question: "Inside which HTML element do we put the JavaScript?",
+        options: ["<js>", "<scripting>", "<script>", "<javascript>"],
+        answer: "<script>"
+      },
+      {
+        question: "Which property is used to change text color in CSS?",
+        options: ["font-color", "text-color", "color", "background-color"],
+        answer: "color"
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const quizContent = document.getElementById("quiz-content");
+    const progressBar = document.getElementById("progress-bar");
+
+    function loadQuestion() {
+      const current = questions[currentIndex];
+      questionEl.textContent = `${currentIndex + 1}. ${current.question}`;
+      optionsEl.innerHTML = "";
+      current.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.classList.add("option");
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(btn, current.answer);
+        optionsEl.appendChild(btn);
+      });
+      progressBar.style.width = `${(currentIndex / questions.length) * 100}%`;
+      nextBtn.style.display = "none";
+    }
+
+    function selectAnswer(selectedBtn, correctAnswer) {
+      const allButtons = document.querySelectorAll(".option");
+      allButtons.forEach(btn => btn.disabled = true);
+
+      if (selectedBtn.textContent === correctAnswer) {
+        selectedBtn.style.background = "rgba(76, 175, 80, 0.8)";
+        score++;
+      } else {
+        selectedBtn.style.background = "rgba(244, 67, 54, 0.8)";
+        allButtons.forEach(btn => {
+          if (btn.textContent === correctAnswer) {
+            btn.style.background = "rgba(76, 175, 80, 0.8)";
+          }
+        });
+      }
+      nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      const percent = Math.round((score / questions.length) * 100);
+      quizContent.innerHTML = `
+        <h2>Quiz Completed </h2>
+        <p class="score">Your Score: ${score} / ${questions.length} (${percent}%)</p>
+        <p>${percent >= 80 ? " Great job!" : percent >= 50 ? " Nice try!" : " Try again!"}</p>
+        <button class="restart-btn" onclick="restartQuiz()">Restart </button>
+      `;
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      quizContent.innerHTML = `
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <button class="next-btn" id="next-btn" style="display:none;">Next ➡</button>
+        <div class="progress">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+      `;
+  
+      document.getElementById("next-btn").addEventListener("click", () => {
+        currentIndex++;
+        if (currentIndex < questions.length) loadQuestion();
+        else showResult();
+      });
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
